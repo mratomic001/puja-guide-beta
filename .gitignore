@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+.env
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

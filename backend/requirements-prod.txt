@@ -1,0 +1,3 @@
+# Used by the hosted server (Render). Locally, requirements.txt is enough.
+-r requirements.txt
+psycopg[binary]>=3.2

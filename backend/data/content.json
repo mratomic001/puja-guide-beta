@@ -1,0 +1,138 @@
+{
+  "_note": "DEVELOPMENT SAMPLE ONLY. Every record is status 'draft' and must be rewritten or approved by a partner priest before it goes live.",
+  "sources": [
+    {
+      "id": "dev-sample",
+      "title": "Development sample content",
+      "author": "App team (draft)",
+      "licence": "own content (draft, unreviewed)",
+      "notes": "Placeholder text for building and testing. Replace with priest-written vidhis."
+    },
+    {
+      "id": "sanskrit-original",
+      "title": "Traditional Sanskrit text",
+      "licence": "public domain",
+      "notes": "Original verse text. English meanings here are the app team's own plain renderings, pending review."
+    }
+  ],
+  "regions": [
+    {"id": "telugu", "name": "Telugu", "is_live": true, "sub_regions": ["telangana", "andhra"]},
+    {"id": "tamil", "name": "Tamil", "is_live": false, "sub_regions": []},
+    {"id": "kannada", "name": "Kannada", "is_live": false, "sub_regions": []},
+    {"id": "marathi", "name": "Marathi", "is_live": false, "sub_regions": []},
+    {"id": "gujarati", "name": "Gujarati", "is_live": false, "sub_regions": []},
+    {"id": "bengali", "name": "Bengali", "is_live": false, "sub_regions": []},
+    {"id": "north-indian", "name": "North Indian", "is_live": false, "sub_regions": []}
+  ],
+  "mantras": [
+    {
+      "id": "shuklambaradharam",
+      "name": "Shuklambaradharam (prayer to Ganesha)",
+      "original_script": "शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम् । प्रसन्नवदनं ध्यायेत् सर्वविघ्नोपशान्तये ॥",
+      "transliteration": "shuklaambaradharam vishnum shashivarnam chaturbhujam, prasanna vadanam dhyaayet sarva vighnopashaantaye",
+      "translation": "Meditate on the one dressed in white, all-pervading, bright as the moon, four-armed, with a gentle face, so that every obstacle is removed.",
+      "source_id": "sanskrit-original",
+      "status": "draft"
+    }
+  ],
+  "samagri": [
+    {"id": "turmeric", "english_name": "Turmeric powder", "telugu_name": "Pasupu", "us_substitutes": "Any grocery store turmeric powder", "where_to_buy": "Indian grocery or regular supermarket spice aisle", "source_id": "dev-sample", "status": "draft"},
+    {"id": "kumkum", "english_name": "Kumkum (vermilion)", "telugu_name": "Kumkuma", "us_substitutes": null, "where_to_buy": "Indian grocery puja aisle", "source_id": "dev-sample", "status": "draft"},
+    {"id": "flowers", "english_name": "Fresh flowers", "telugu_name": "Puvvulu", "us_substitutes": "Any fresh, fragrant flowers; marigolds and jasmine are common", "where_to_buy": "Florist, supermarket, Indian grocery", "source_id": "dev-sample", "status": "draft"},
+    {"id": "incense", "english_name": "Incense sticks", "telugu_name": "Agarbattilu", "us_substitutes": null, "where_to_buy": "Indian grocery puja aisle", "safety_note": "Use a stable holder away from curtains.", "source_id": "dev-sample", "status": "draft"},
+    {"id": "lamp", "english_name": "Oil lamp with ghee or sesame oil and a cotton wick", "telugu_name": "Deepam", "us_substitutes": "A small brass or clay diya", "where_to_buy": "Indian grocery puja aisle", "safety_note": "Never leave a lit lamp unattended.", "source_id": "dev-sample", "status": "draft"},
+    {"id": "camphor", "english_name": "Puja camphor tablets", "telugu_name": "Karpuram", "us_substitutes": null, "where_to_buy": "Indian grocery puja aisle", "safety_note": "Use only camphor sold for puja, never mothballs. Burn it on a metal plate and keep children back.", "source_id": "dev-sample", "status": "draft"},
+    {"id": "bananas", "english_name": "Bananas or other fruit", "telugu_name": "Arati pandlu", "us_substitutes": "Any fresh fruit", "where_to_buy": "Any grocery store", "source_id": "dev-sample", "status": "draft"},
+    {"id": "neem-leaves", "english_name": "Neem leaves", "telugu_name": "Vepa aakulu", "us_substitutes": "Ask your priest for an alternative if unavailable", "where_to_buy": "Indian grocery (fresh or frozen section)", "source_id": "dev-sample", "status": "draft"}
+  ],
+  "pujas": [
+    {
+      "id": "daily-puja",
+      "name": "Daily puja (short form)",
+      "deity": "Family deity, with Ganesha first",
+      "occasion": "Any day",
+      "meaning": "A short daily worship that starts with Ganesha to remove obstacles, then honours the family deity with light, flowers, incense and food offered with devotion.",
+      "source_id": "dev-sample",
+      "status": "draft",
+      "variants": [
+        {
+          "region": "telugu",
+          "sub_region": null,
+          "sampradaya": null,
+          "title": "Telugu household short daily puja",
+          "source_id": "dev-sample",
+          "status": "draft",
+          "samagri": [
+            {"item_id": "lamp", "quantity": "1"},
+            {"item_id": "turmeric", "quantity": "a pinch"},
+            {"item_id": "kumkum", "quantity": "a pinch"},
+            {"item_id": "flowers", "quantity": "a handful"},
+            {"item_id": "incense", "quantity": "2 sticks"},
+            {"item_id": "bananas", "quantity": "2"},
+            {"item_id": "camphor", "quantity": "1 tablet"}
+          ],
+          "steps": [
+            {"order": 1, "title": "Prepare the altar", "instruction": "Clean the altar, place the deity's image or idol, and arrange the lamp, flowers, turmeric, kumkum, fruit and incense within reach.", "duration_minutes": 5},
+            {"order": 2, "title": "Light the lamp", "instruction": "Light the oil lamp. The lamp stays lit for the whole puja.", "duration_minutes": 1, "tips": "Place the lamp on a plate so drips don't reach the altar."},
+            {"order": 3, "title": "Pray to Ganesha", "instruction": "With folded hands, recite the Ganesha prayer to ask that the puja go without obstacles.", "mantra_id": "shuklambaradharam", "duration_minutes": 1},
+            {"order": 4, "title": "State your intention", "instruction": "Silently or aloud, say who is doing the puja, on what day, and what you are praying for.", "duration_minutes": 1},
+            {"order": 5, "title": "Offer turmeric, kumkum and flowers", "instruction": "Offer a little turmeric and kumkum to the deity, then offer flowers one at a time.", "duration_minutes": 3},
+            {"order": 6, "title": "Offer incense", "instruction": "Light the incense sticks and wave them gently before the deity, then place them in the holder.", "duration_minutes": 1},
+            {"order": 7, "title": "Offer food", "instruction": "Place the fruit before the deity and offer it with a short prayer.", "duration_minutes": 2},
+            {"order": 8, "title": "Camphor aarti", "instruction": "Light the camphor on a metal plate and wave it before the deity in a clockwise circle.", "duration_minutes": 2, "tips": "Keep children and loose clothing away from the flame."},
+            {"order": 9, "title": "Close the puja", "instruction": "Bow to the deity, then share the offered fruit with family as prasadam.", "duration_minutes": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bonalu-home",
+      "name": "Bonalu offering at home",
+      "deity": "The goddess (Mahankali / Yellamma, per family custom)",
+      "occasion": "Ashada month",
+      "meaning": "During Bonalu, families offer bonam, rice cooked with milk and jaggery, to the goddess in thanks and for protection. Many families carry the bonam to a temple; this version is for families who offer it at home.",
+      "source_id": "dev-sample",
+      "status": "draft",
+      "variants": [
+        {
+          "region": "telugu",
+          "sub_region": "telangana",
+          "sampradaya": null,
+          "title": "Telangana Bonalu home offering",
+          "source_id": "dev-sample",
+          "status": "draft",
+          "samagri": [
+            {"item_id": "neem-leaves", "quantity": "a few sprigs"},
+            {"item_id": "turmeric", "quantity": "2 tbsp"},
+            {"item_id": "kumkum", "quantity": "1 tbsp"},
+            {"item_id": "lamp", "quantity": "1 small"}
+          ],
+          "steps": [
+            {"order": 1, "title": "Cook the bonam", "instruction": "Cook rice with milk and jaggery in a new or cleaned pot set aside for the offering.", "duration_minutes": 45},
+            {"order": 2, "title": "Decorate the pot", "instruction": "Decorate the pot with turmeric, kumkum and neem leaves, and set a small lamp on its lid.", "duration_minutes": 10},
+            {"order": 3, "title": "Offer the bonam", "instruction": "Place the pot before the goddess, light the lamp and offer the bonam with prayers for the family.", "duration_minutes": 10}
+          ]
+        }
+      ]
+    }
+  ],
+  "festivals": [
+    {"id": "ugadi", "name": "Ugadi", "lunar_month": "Chaitra", "tithi_rule": "Chaitra shukla pratipada", "description": "Telugu new year.", "regions": ["telugu"], "sub_regions": [], "linked_puja_ids": ["daily-puja"], "source_id": "dev-sample", "status": "draft"},
+    {"id": "bonalu", "name": "Bonalu", "lunar_month": "Ashada", "tithi_rule": "Sundays of Ashada, per local temple schedule", "description": "Telangana festival honouring the goddess with bonam offerings.", "regions": ["telugu"], "sub_regions": ["telangana"], "linked_puja_ids": ["bonalu-home"], "source_id": "dev-sample", "status": "draft"},
+    {"id": "bathukamma", "name": "Bathukamma", "lunar_month": "Bhadrapada to Ashvayuja", "tithi_rule": "Nine days ending on Durgashtami", "description": "Telangana floral festival celebrated with flower stacks, songs and circle dances.", "regions": ["telugu"], "sub_regions": ["telangana"], "linked_puja_ids": [], "source_id": "dev-sample", "status": "draft"},
+    {"id": "varalakshmi-vratam", "name": "Varalakshmi Vratam", "lunar_month": "Shravana", "tithi_rule": "Friday before Shravana purnima", "description": "Vratam to Goddess Lakshmi, widely observed in Telugu homes.", "regions": ["telugu"], "sub_regions": [], "linked_puja_ids": [], "source_id": "dev-sample", "status": "draft"}
+  ],
+  "scripture": [
+    {
+      "id": "gita-2-47",
+      "work": "Bhagavad Gita",
+      "reference": "2.47",
+      "original_text": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन । मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥",
+      "transliteration": "karmany evaadhikaaras te maa phaleshu kadaachana, maa karma-phala-hetur bhoor maa te sango 'stv akarmani",
+      "translation": "Your right is to the action alone, never to its fruits. Do not act for the sake of results, and do not cling to inaction either.",
+      "translator": "App team plain rendering (pending review)",
+      "source_id": "sanskrit-original",
+      "status": "draft"
+    }
+  ]
+}
