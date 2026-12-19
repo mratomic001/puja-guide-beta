@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { FestivalCalendar } from '@/components/FestivalCalendar';
@@ -22,8 +22,15 @@ function Toggle({ view, onChange }: { view: View_; onChange: (v: View_) => void 
 }
 
 export default function FestivalsScreen() {
+  // Other screens open the calendar on a particular day with ?date=YYYY-MM-DD.
+  const { date, t } = useLocalSearchParams<{ date?: string; t?: string }>();
   const [view, setView] = useState<View_>('calendar');
-  if (view === 'calendar') return <FestivalCalendar header={<Toggle view={view} onChange={setView} />} />;
+  useEffect(() => {
+    if (date) setView('calendar');
+  }, [date, t]);
+  if (view === 'calendar') {
+    return <FestivalCalendar key={t ?? 'calendar'} initialDate={date} header={<Toggle view={view} onChange={setView} />} />;
+  }
   return <FestivalList header={<Toggle view={view} onChange={setView} />} />;
 }
 
@@ -54,7 +61,7 @@ function FestivalList({ header }: { header: React.ReactElement }) {
             {[f.lunar_month, f.when].filter(Boolean).join(' · ')}
           </Text>
           <Text style={[text.body, { marginTop: space.sm }]}>{f.description}</Text>
-          {f.linked_puja_ids.some((id) => pujaName.has(id)) ? (
+          {f.linked_puja_ids.some((id) => pujaName.has(id)) || f.stories.length || f.deities.length ? (
             <View style={{ marginTop: space.md, alignItems: 'flex-start', gap: space.sm }}>
               {f.linked_puja_ids
                 .filter((id) => pujaName.has(id))
@@ -66,6 +73,21 @@ function FestivalList({ header }: { header: React.ReactElement }) {
                     onPress={() => router.push(`/puja/${id}`)}
                   />
                 ))}
+              {f.stories.length ? (
+                <Button
+                  title="Read the story"
+                  variant="ghost"
+                  onPress={() => router.push({ pathname: '/passage/[id]', params: { id: f.stories[0].id } })}
+                />
+              ) : null}
+              {f.deities.map((d) => (
+                <Button
+                  key={d}
+                  title={`About ${d}`}
+                  variant="ghost"
+                  onPress={() => router.push({ pathname: '/library/[work]', params: { work: d } })}
+                />
+              ))}
             </View>
           ) : null}
         </Card>

@@ -191,6 +191,15 @@ def library_collections(session: SessionDep, settings: SettingsDep, _: TesterDep
     return library.list_collections(session, settings)
 
 
+@app.get("/library/collections/{work}", response_model=content.CollectionDetail)
+def library_collection(work: str, session: SessionDep, settings: SettingsDep, profile: ProfileDep, _: TesterDep):
+    """One collection's page: its entries, and for a deity, stories elsewhere, pujas and festivals."""
+    detail = content.collection_detail(session, profile, settings, work, date.today())
+    if detail is None:
+        raise HTTPException(404, "Collection not found")
+    return detail
+
+
 @app.get("/library/passages", response_model=list[library.PassageSummary])
 def library_passages(session: SessionDep, settings: SettingsDep, _: TesterDep, work: str, q: Optional[str] = None):
     return library.list_passages(session, settings, work, q)

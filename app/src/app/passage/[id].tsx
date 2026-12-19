@@ -2,8 +2,9 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button, ErrorView, LoadingView, Notice, Screen, SectionTitle, text } from '@/components/ui';
+import { askAbout } from '@/lib/ask';
 import { useProfile, useSettings } from '@/lib/settings';
-import { colors, font, space } from '@/lib/theme';
+import { colors, fonts, space } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
 export default function PassageScreen() {
@@ -24,6 +25,10 @@ export default function PassageScreen() {
         ? p.original_text || p.transliteration
         : p.transliteration || p.original_text;
   const go = (next: string | null) => next && router.replace({ pathname: '/passage/[id]', params: { id: next } });
+  const question =
+    p.work === 'Bhagavad Gita' && /^\d+\.\d+/.test(p.reference)
+      ? `Explain Bhagavad Gita ${p.reference} in simple words.`
+      : `Tell me more about "${p.reference}" from ${p.work}.`;
 
   return (
     <Screen>
@@ -33,7 +38,7 @@ export default function PassageScreen() {
 
       {verse ? (
         <View style={{ marginTop: space.lg, padding: space.lg, backgroundColor: colors.primarySoft, borderRadius: 12 }}>
-          <Text style={{ fontSize: font.large, lineHeight: 30, color: colors.text }}>{verse}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 20, lineHeight: 36, color: colors.text }}>{verse}</Text>
         </View>
       ) : null}
 
@@ -46,7 +51,9 @@ export default function PassageScreen() {
         </Text>
       ) : null}
 
-      <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.xl }}>
+      <Button title="Ask about this" variant="secondary" onPress={() => askAbout(question)} style={{ marginTop: space.xl }} />
+
+      <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.md }}>
         <Button title="Previous" variant="secondary" disabled={!p.previous_id} onPress={() => go(p.previous_id)} style={{ flex: 1 }} />
         <Button title="Next" disabled={!p.next_id} onPress={() => go(p.next_id)} style={{ flex: 1 }} />
       </View>

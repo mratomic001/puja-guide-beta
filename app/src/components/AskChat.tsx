@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { openCalendarOn } from '@/lib/ask';
 import { useProfile, useSettings } from '@/lib/settings';
 import { colors, font, fonts, radius, space } from '@/lib/theme';
 import type { AskStatus, CalendarEntry, Citation } from '@/lib/types';
@@ -87,7 +88,7 @@ function NextFestival() {
   if (!next) return null;
   return (
     <Pressable
-      onPress={() => router.push('/festivals')}
+      onPress={() => openCalendarOn(next.date >= start ? next.date : start)}
       style={({ pressed }) => [styles.festival, pressed && { opacity: 0.85 }]}
       accessibilityRole="button"
       accessibilityHint="Opens the festival calendar"
@@ -199,6 +200,16 @@ export function AskChat({
       // keep the button so they can try again
     }
   }
+
+  // Other screens open Ask with ?q=...&t=... to ask a question straight away (see lib/ask.ts).
+  const params = useLocalSearchParams<{ q?: string; t?: string }>();
+  const handled = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!home || !params.q || !params.t || handled.current === params.t || sending) return;
+    handled.current = params.t;
+    send(params.q);
+    router.setParams({ q: undefined, t: undefined });
+  }, [home, params.q, params.t]);
 
   const placeholder = useMemo(
     () => (uploads.length ? 'Ask about it, or just send' : 'Ask a question'),

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from .config import Settings
+from .deities import BY_WORK, DEITIES
 from .models import ScripturePassage, Source, visible_statuses
 
 # Display order and one-line descriptions. Collections not listed here appear after these.
@@ -34,6 +35,17 @@ class CollectionOut(BaseModel):
     work: str
     description: str
     count: int
+    group: str = "text"  # "deity" for a deity's collection, "text" for scripture and notes
+    telugu_name: Optional[str] = None
+    also_known_as: Optional[str] = None
+
+
+class StoryLink(BaseModel):
+    """A library entry shown as a link from somewhere else (a deity page or a festival)."""
+
+    id: str
+    work: str
+    reference: str
 
 
 class PassageSummary(BaseModel):
@@ -62,14 +74,43 @@ def _visible(session: Session, settings: Settings) -> list[ScripturePassage]:
     return [p for p in session.exec(select(ScripturePassage)).all() if p.status in statuses]
 
 
-def list_collections(session: Session, settings: Settings) -> list[CollectionOut]:
+def _counts(session: Session, settings: Settings) -> dict[str, int]:
     counts: dict[str, int] = {}
     for p in _visible(session, settings):
         counts[p.work] = counts.get(p.work, 0) + 1
+    return counts
+
+
+def _collection(work: str, count: int) -> CollectionOut:
+    deity = BY_WORK.get(work)
+    if deity:
+        return CollectionOut(work=work, description=deity.blurb, count=count, group="deity",
+                             telugu_name=deity.telugu, also_known_as=deity.also)
+    return CollectionOut(work=work, description=dict(COLLECTIONS).get(work, ""), count=count)
+
+
+def list_collections(session: Session, settings: Settings) -> list[CollectionOut]:
+    """Scripture and notes first (in COLLECTIONS order), then the deities (in DEITIES order)."""
+    counts = _counts(session, settings)
     order = {name: i for i, (name, _) in enumerate(COLLECTIONS)}
-    blurbs = dict(COLLECTIONS)
-    works = sorted(counts, key=lambda w: (order.get(w, len(order)), w))
-    return [CollectionOut(work=w, description=blurbs.get(w, ""), count=counts[w]) for w in works]
+    order.update({d.work: len(COLLECTIONS) + 1 + i for i, d in enumerate(DEITIES)})
+    works = sorted(counts, key=lambda w: (order.get(w, len(COLLECTIONS)), w))
+    return [_collection(w, counts[w]) for w in works]
+
+
+def visible_works(session: Session, settings: Settings) -> set[str]:
+    return set(_counts(session, settings))
+
+
+def story_links(session: Session, settings: Settings, ids: list[str] | tuple[str, ...]) -> list[StoryLink]:
+    """Links to the given library entries, in the given order, skipping any not visible."""
+    statuses = visible_statuses(settings)
+    out = []
+    for pid in ids:
+        p = session.get(ScripturePassage, pid)
+        if p is not None and p.status in statuses:
+            out.append(StoryLink(id=p.id, work=p.work, reference=p.reference))
+    return out
 
 
 def _sorted_in(session: Session, settings: Settings, work: str) -> list[ScripturePassage]:

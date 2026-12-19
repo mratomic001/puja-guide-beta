@@ -9,6 +9,8 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from .config import Settings
+from .deities import BY_WORK, FESTIVAL_LINKS, festivals_for
+from .library import COLLECTIONS, PassageSummary, StoryLink, list_passages, story_links, visible_works
 from .models import (
     Festival,
     FestivalDate,
@@ -77,6 +79,13 @@ class FestivalOut(BaseModel):
     when: Optional[str]
     description: str
     linked_puja_ids: list[str]
+    deities: list[str] = []  # deity collections in Learn
+    stories: list[StoryLink] = []  # the stories behind the festival
+
+
+def _festival_links(session: Session, settings: Settings, festival_id: str, works: set[str]):
+    deities, ids = FESTIVAL_LINKS.get(festival_id, ((), ()))
+    return [d for d in deities if d in works], story_links(session, settings, ids)
 
 
 def _region_live(session: Session, region_id: str) -> bool:
@@ -157,12 +166,15 @@ def list_festivals(session: Session, profile: TraditionProfile, settings: Settin
     if not _region_live(session, profile.region):
         return []
     statuses = visible_statuses(settings)
+    works = visible_works(session, settings)
     out = []
     for fest in session.exec(select(Festival).order_by(Festival.name)).all():
         if fest.status in statuses and festival_applies(profile, fest.regions, fest.sub_regions):
+            deities, stories = _festival_links(session, settings, fest.id, works)
             out.append(FestivalOut(
                 id=fest.id, name=fest.name, lunar_month=fest.lunar_month, when=fest.tithi_rule,
                 description=fest.description, linked_puja_ids=fest.linked_puja_ids,
+                deities=deities, stories=stories,
             ))
     return out
 
@@ -178,6 +190,8 @@ class CalendarEntry(BaseModel):
     when: Optional[str]
     description: str
     linked_puja_ids: list[str]
+    deities: list[str] = []
+    stories: list[StoryLink] = []
 
 
 def festival_calendar(
@@ -191,15 +205,81 @@ def festival_calendar(
         f.id: f for f in session.exec(select(Festival)).all()
         if f.status in statuses and festival_applies(profile, f.regions, f.sub_regions)
     }
+    works = visible_works(session, settings)
+    links: dict[str, tuple[list[str], list[StoryLink]]] = {}
     out = []
     for d in session.exec(select(FestivalDate).order_by(FestivalDate.starts_on)).all():
         fest = festivals.get(d.festival_id)
         last = d.ends_on or d.starts_on
         if fest is None or d.status not in statuses or last < start or d.starts_on > end:
             continue
+        if fest.id not in links:
+            links[fest.id] = _festival_links(session, settings, fest.id, works)
+        deities, stories = links[fest.id]
         out.append(CalendarEntry(
             date=d.starts_on.isoformat(), end_date=d.ends_on.isoformat() if d.ends_on else None,
             festival_id=fest.id, name=fest.name, label=d.label, note=d.note, lunar_month=fest.lunar_month,
             when=fest.tithi_rule, description=fest.description, linked_puja_ids=fest.linked_puja_ids,
+            deities=deities, stories=stories,
         ))
     return out
+
+
+# --- A collection's page in Learn (deities get links to stories, pujas and festivals) ---
+
+
+class PujaLink(BaseModel):
+    id: str
+    name: str
+
+
+class FestivalLink(BaseModel):
+    id: str
+    name: str
+    next_date: Optional[str]  # YYYY-MM-DD of the next time it falls, if the calendar has it
+
+
+class CollectionDetail(BaseModel):
+    work: str
+    group: str
+    description: str
+    telugu_name: Optional[str]
+    also_known_as: Optional[str]
+    passages: list[PassageSummary]
+    related: list[StoryLink]
+    pujas: list[PujaLink]
+    festivals: list[FestivalLink]
+
+
+def collection_detail(
+    session: Session, profile: TraditionProfile, settings: Settings, work: str, today: date
+) -> Optional[CollectionDetail]:
+    passages = list_passages(session, settings, work)
+    if not passages:
+        return None
+    deity = BY_WORK.get(work)
+    if deity is None:
+        return CollectionDetail(work=work, group="text", description=dict(COLLECTIONS).get(work, ""),
+                                telugu_name=None, also_known_as=None, passages=passages, related=[], pujas=[],
+                                festivals=[])
+
+    available = {p.id: p.name for p in list_pujas(session, profile, settings)}
+    pujas = [PujaLink(id=pid, name=available[pid]) for pid in deity.pujas if pid in available]
+
+    statuses = visible_statuses(settings)
+    festival_ids = festivals_for(work)
+    upcoming: dict[str, str] = {}
+    for entry in festival_calendar(session, profile, settings, today, date(today.year + 2, today.month, 1)):
+        upcoming.setdefault(entry.festival_id, entry.date)
+    festivals = []
+    for fid in festival_ids:
+        fest = session.get(Festival, fid)
+        if fest and fest.status in statuses and festival_applies(profile, fest.regions, fest.sub_regions):
+            festivals.append(FestivalLink(id=fid, name=fest.name, next_date=upcoming.get(fid)))
+    festivals.sort(key=lambda f: (f.next_date is None, f.next_date or ""))
+
+    return CollectionDetail(
+        work=work, group="deity", description=deity.blurb, telugu_name=deity.telugu,
+        also_known_as=deity.also, passages=passages,
+        related=story_links(session, settings, deity.related), pujas=pujas, festivals=festivals,
+    )

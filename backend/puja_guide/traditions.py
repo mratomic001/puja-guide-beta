@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Script(str, Enum):
@@ -22,6 +22,11 @@ class TraditionProfile(BaseModel):
     sampradaya: Optional[str] = None  # "smarta", "vaishnava", "shaiva", or None
     family_customs: str = Field(default="", max_length=1000)
     script: Script = Script.transliteration
+
+    @field_validator("family_customs", mode="before")
+    @classmethod
+    def _none_is_empty(cls, value):
+        return "" if value is None else value
 
 
 def match_score(

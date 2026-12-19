@@ -69,6 +69,8 @@ export interface Festival {
   when: string | null;
   description: string;
   linked_puja_ids: string[];
+  deities: string[]; // deity collections in Learn
+  stories: StoryLink[];
 }
 
 export type AskStatus = 'answered' | 'not_verified' | 'declined';
@@ -94,6 +96,28 @@ export interface LibraryCollection {
   work: string;
   description: string;
   count: number;
+  group: 'deity' | 'text';
+  telugu_name: string | null;
+  also_known_as: string | null;
+}
+
+/** A library entry linked from somewhere else: a deity page or a festival. */
+export interface StoryLink {
+  id: string;
+  work: string;
+  reference: string;
+}
+
+export interface CollectionDetail {
+  work: string;
+  group: 'deity' | 'text';
+  description: string;
+  telugu_name: string | null;
+  also_known_as: string | null;
+  passages: PassageSummary[];
+  related: StoryLink[];
+  pujas: { id: string; name: string }[];
+  festivals: { id: string; name: string; next_date: string | null }[];
 }
 
 export interface PassageSummary {
@@ -128,4 +152,6 @@ export interface CalendarEntry {
   when: string | null;
   description: string;
   linked_puja_ids: string[];
+  deities: string[];
+  stories: StoryLink[];
 }

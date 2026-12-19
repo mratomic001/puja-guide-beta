@@ -2,6 +2,7 @@ import type {
   AskResponse,
   CalendarEntry,
   Festival,
+  CollectionDetail,
   LibraryCollection,
   Passage,
   PassageSummary,
@@ -96,6 +97,8 @@ export function createApi(baseUrl: string, inviteCode?: string | null) {
     calendar: (profile: TraditionProfile, start: string, end: string) =>
       get<CalendarEntry[]>(`/festivals/calendar?${profileQuery(profile)}&start=${start}&end=${end}`),
     library: () => get<LibraryCollection[]>('/library'),
+    collection: (work: string, profile: TraditionProfile) =>
+      get<CollectionDetail>(`/library/collections/${encodeURIComponent(work)}?${profileQuery(profile)}`),
     passages: (work: string, q?: string) =>
       get<PassageSummary[]>(`/library/passages?work=${encodeURIComponent(work)}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
     passage: (id: string) => get<Passage>(`/library/passages/${encodeURIComponent(id)}`),
