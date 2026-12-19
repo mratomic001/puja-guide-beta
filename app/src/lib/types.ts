@@ -116,3 +116,16 @@ export interface Passage {
   previous_id: string | null;
   next_id: string | null;
 }
+
+export interface CalendarEntry {
+  date: string; // YYYY-MM-DD
+  end_date: string | null;
+  festival_id: string;
+  name: string;
+  label: string | null;
+  note: string | null;
+  lunar_month: string | null;
+  when: string | null;
+  description: string;
+  linked_puja_ids: string[];
+}

@@ -27,9 +27,12 @@ class Settings:
     # without calling any model (handy for tests and demos with no API key).
     llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "offline"))
     llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "claude-sonnet-5-5"))
+    # A small, fast model that turns each question into search keywords before retrieval.
+    # Set LLM_SEARCH_MODEL=none to switch this off.
+    llm_search_model: str = field(default_factory=lambda: os.getenv("LLM_SEARCH_MODEL", "claude-haiku-5-5"))
     anthropic_api_key: str | None = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY"))
     # How many library chunks the AI sees per question.
-    retrieval_top_k: int = field(default_factory=lambda: int(os.getenv("RETRIEVAL_TOP_K", "5")))
+    retrieval_top_k: int = field(default_factory=lambda: int(os.getenv("RETRIEVAL_TOP_K", "8")))
     # Minimum BM25 score for the best chunk to count as a "verified match".
     # Tune this once the real library is loaded.
     min_match_score: float = field(

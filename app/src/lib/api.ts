@@ -1,5 +1,6 @@
 import type {
   AskResponse,
+  CalendarEntry,
   Festival,
   LibraryCollection,
   Passage,
@@ -85,6 +86,8 @@ export function createApi(baseUrl: string, inviteCode?: string | null) {
     session: (pujaId: string, profile: TraditionProfile) =>
       get<PujaSession>(`/pujas/${encodeURIComponent(pujaId)}/session?${profileQuery(profile)}`),
     festivals: (profile: TraditionProfile) => get<Festival[]>(`/festivals?${profileQuery(profile)}`),
+    calendar: (profile: TraditionProfile, start: string, end: string) =>
+      get<CalendarEntry[]>(`/festivals/calendar?${profileQuery(profile)}&start=${start}&end=${end}`),
     library: () => get<LibraryCollection[]>('/library'),
     passages: (work: string, q?: string) =>
       get<PassageSummary[]>(`/library/passages?work=${encodeURIComponent(work)}${q ? `&q=${encodeURIComponent(q)}` : ''}`),

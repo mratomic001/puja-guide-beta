@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import delete
@@ -18,6 +19,7 @@ from sqlmodel import Session, SQLModel, select
 from .db import get_engine, init_db
 from .models import (
     Festival,
+    FestivalDate,
     Mantra,
     Puja,
     PujaVariant,
@@ -35,7 +37,7 @@ DEFAULT_FILE = Path(__file__).resolve().parent.parent / "data" / "sample_content
 # Content tables, children first, so deleting in this order respects foreign keys.
 CONTENT_TABLES = [
     VariantSamagri, Step, PujaVariant, Puja, Mantra, SamagriItem,
-    Festival, ScripturePassage, Region, Source,
+    FestivalDate, Festival, ScripturePassage, Region, Source,
 ]
 
 
@@ -53,6 +55,12 @@ def _insert_content(session: Session, data: dict) -> None:
         session.add(Festival(**row))
     for row in data.get("scripture", []):
         session.add(ScripturePassage(**row))
+    session.flush()
+    for row in data.get("festival_dates", []):
+        row = dict(row)
+        starts, ends = row.pop("date"), row.pop("end_date", None)
+        session.add(FestivalDate(starts_on=date.fromisoformat(starts),
+                                 ends_on=date.fromisoformat(ends) if ends else None, **row))
     session.flush()
 
     for puja_row in data.get("pujas", []):

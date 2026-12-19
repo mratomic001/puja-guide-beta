@@ -119,6 +119,14 @@
       "licence": "Public domain (ancient text; dataset released under the Unlicense)",
       "url": "https://github.com/gita/gita",
       "notes": "Only the Sanskrit was taken. Telugu script and transliteration were generated from it, and the meanings were written by Claude. Chapter 13 includes the extra opening verse found in some editions as 13.0, so other verses keep the standard numbering."
+    },
+    {
+      "id": "dates-2027",
+      "title": "Festival dates for 2027 (as observed in India)",
+      "author": "Telangana government (G.O.Rt.No.1743, 28 Nov 2026); Drik Panchang; Prokerala",
+      "licence": "Facts (calendar dates)",
+      "url": "https://www.drikpanchang.com/telugu/calendar/telugu-calendar.html?year=2027",
+      "notes": "State holiday dates from the Telangana 2027 holiday order; other dates from Drik Panchang (New Delhi) and Prokerala (Ujjain). Outside India a festival can fall a day earlier; notes say where US calendars differ. Mukkoti Ekadashi 2026 from Drik Panchang and Tirumala calendars."
     }
   ],
   "regions": [
@@ -4640,6 +4648,332 @@
       ],
       "status": "draft",
       "source_id": "claude-draft"
+    }
+  ],
+  "festival_dates": [
+    {
+      "festival_id": "mukkoti-ekadashi",
+      "date": "2026-12-20",
+      "end_date": null,
+      "label": "Mukkoti (Vaikuntha) Ekadashi",
+      "note": "Tirumala opens the Vaikuntha dwaram for ten days from this day. The next one falls in January 2028.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "sankranti",
+      "date": "2027-01-14",
+      "end_date": null,
+      "label": "Bhogi",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "sankranti",
+      "date": "2027-01-15",
+      "end_date": null,
+      "label": "Makara Sankranti",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "sankranti",
+      "date": "2027-01-16",
+      "end_date": null,
+      "label": "Kanuma",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "vasantha-panchami",
+      "date": "2027-02-11",
+      "end_date": null,
+      "label": "Vasantha Panchami (Sri Panchami)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "ratha-saptami",
+      "date": "2027-02-13",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "maha-shivaratri",
+      "date": "2027-03-06",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "ugadi",
+      "date": "2027-04-07",
+      "end_date": null,
+      "label": "Ugadi (Telugu New Year)",
+      "note": "Plavanga nama samvatsaram begins.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "sri-rama-navami",
+      "date": "2027-04-15",
+      "end_date": null,
+      "label": null,
+      "note": "US calendars show 14 April.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "akshaya-tritiya",
+      "date": "2027-05-09",
+      "end_date": null,
+      "label": null,
+      "note": "US calendars show 8 May.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "narasimha-jayanti",
+      "date": "2027-05-18",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "hanuman-jayanti",
+      "date": "2027-05-31",
+      "end_date": null,
+      "label": "Hanuman Jayanti (Telugu)",
+      "note": "The 41-day Hanuman deeksha begins on Chaitra Purnima, 20 April. US calendars show 30 May.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "tholi-ekadashi",
+      "date": "2027-07-14",
+      "end_date": null,
+      "label": null,
+      "note": "US calendars show 13 July.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "guru-purnima",
+      "date": "2027-07-18",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "bonalu",
+      "date": "2027-08-02",
+      "end_date": null,
+      "label": "Bonalu (Telangana holiday)",
+      "note": "Bonalu is celebrated on Sundays through Ashada month in July; check your temple's dates.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "mangala-gowri",
+      "date": "2027-08-03",
+      "end_date": null,
+      "label": "Mangala Gowri Vratam (1st Tuesday)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "mangala-gowri",
+      "date": "2027-08-10",
+      "end_date": null,
+      "label": "Mangala Gowri Vratam (2nd Tuesday)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "varalakshmi-vratam",
+      "date": "2027-08-13",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "shravana-purnima",
+      "date": "2027-08-17",
+      "end_date": null,
+      "label": "Shravana Purnima (Rakhi, Jandhyala Purnima)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "mangala-gowri",
+      "date": "2027-08-17",
+      "end_date": null,
+      "label": "Mangala Gowri Vratam (3rd Tuesday)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "mangala-gowri",
+      "date": "2027-08-24",
+      "end_date": null,
+      "label": "Mangala Gowri Vratam (4th Tuesday)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "krishnashtami",
+      "date": "2027-08-26",
+      "end_date": null,
+      "label": "Sri Krishna Janmashtami",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "mangala-gowri",
+      "date": "2027-08-31",
+      "end_date": null,
+      "label": "Mangala Gowri Vratam (5th Tuesday)",
+      "note": "Shravana ends around 31 August; confirm this last Tuesday with your panchangam.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "vinayaka-chavithi",
+      "date": "2027-09-04",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "bathukamma",
+      "date": "2027-09-30",
+      "end_date": null,
+      "label": "Engili Pula Bathukamma (Bathukamma begins)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "dasara",
+      "date": "2027-09-30",
+      "end_date": "2027-10-08",
+      "label": "Devi Navaratri",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "bathukamma",
+      "date": "2027-10-07",
+      "end_date": null,
+      "label": "Saddula Bathukamma",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "dasara",
+      "date": "2027-10-07",
+      "end_date": null,
+      "label": "Durgashtami",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "dasara",
+      "date": "2027-10-08",
+      "end_date": null,
+      "label": "Maharnavami (Ayudha puja)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "dasara",
+      "date": "2027-10-09",
+      "end_date": null,
+      "label": "Vijayadashami (Dasara)",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "atla-taddi",
+      "date": "2027-10-18",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "deepavali",
+      "date": "2027-10-28",
+      "end_date": null,
+      "label": "Naraka Chaturdashi",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "deepavali",
+      "date": "2027-10-29",
+      "end_date": null,
+      "label": "Deepavali",
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "nagula-chavithi",
+      "date": "2027-11-02",
+      "end_date": null,
+      "label": null,
+      "note": "US calendars show 1 November.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "karthika-purnima",
+      "date": "2027-11-14",
+      "end_date": null,
+      "label": null,
+      "note": "Some calendars, including Andhra Pradesh's holiday list, give 13 November.",
+      "status": "draft",
+      "source_id": "dates-2027"
+    },
+    {
+      "festival_id": "subrahmanya-shashti",
+      "date": "2027-12-03",
+      "end_date": null,
+      "label": null,
+      "note": null,
+      "status": "draft",
+      "source_id": "dates-2027"
     }
   ],
   "scripture": [

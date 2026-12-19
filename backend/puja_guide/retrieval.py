@@ -18,6 +18,7 @@ from sqlmodel import Session, select
 from .config import Settings
 from .models import (
     Festival,
+    FestivalDate,
     Mantra,
     Puja,
     PujaVariant,
@@ -204,15 +205,24 @@ def build_chunks(session: Session, profile: TraditionProfile, settings: Settings
                     source_title=title, licence=licence, puja_id=puja.id,
                 ))
 
+        dates: dict[str, list[str]] = {}
+        for d in session.exec(select(FestivalDate).order_by(FestivalDate.starts_on)).all():
+            if d.status in statuses:
+                day = f"{d.starts_on.day} {d.starts_on:%B %Y}"
+                if d.ends_on:
+                    day += f" to {d.ends_on.day} {d.ends_on:%B %Y}"
+                dates.setdefault(d.festival_id, []).append(
+                    day + (f" ({d.label})" if d.label else "") + (f" [{d.note}]" if d.note else ""))
         for fest in session.exec(select(Festival)).all():
             if fest.status not in statuses or not festival_applies(profile, fest.regions, fest.sub_regions):
                 continue
             title, licence = src(fest.source_id)
+            on = f" Dates (India): {'; '.join(dates[fest.id])}." if fest.id in dates else ""
             chunks.append(Chunk(
                 id=f"festival:{fest.id}", record_kind="festival", record_id=fest.id,
                 title=fest.name,
                 text=f"{fest.name} festival. Month: {fest.lunar_month or 'n/a'}. "
-                     f"When: {fest.tithi_rule or 'n/a'}. {fest.description}",
+                     f"When: {fest.tithi_rule or 'n/a'}.{on} {fest.description}",
                 source_title=title, licence=licence,
             ))
 
@@ -289,6 +299,7 @@ class Retriever:
         top_k: Optional[int] = None,
         puja_id: Optional[str] = None,
         step_order: Optional[int] = None,
+        extra_terms: str = "",
     ) -> tuple[list[ScoredChunk], Optional[Chunk]]:
         """Return (ranked chunks, the current-step chunk if the user is mid-puja)."""
         chunks = build_chunks(self.session, profile, self.settings)
@@ -300,6 +311,8 @@ class Retriever:
                 None,
             )
         query = question if current is None else f"{question} {current.title}"
+        if extra_terms:
+            query = f"{query} {extra_terms}"
         ranked = _boost(question, BM25(chunks).score(query))
         if current is not None:
             ranked = [r for r in ranked if r.chunk.id != current.id]

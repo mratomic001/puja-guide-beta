@@ -6,6 +6,7 @@ Only records whose status is visible (see ``visible_statuses``) ever reach users
 
 from __future__ import annotations
 
+from datetime import date as Date
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
@@ -132,6 +133,17 @@ class Festival(ReviewFields, table=True):
     regions: list[str] = Field(default_factory=list, sa_column=Column(JSON))
     sub_regions: list[str] = Field(default_factory=list, sa_column=Column(JSON))  # empty = all
     linked_puja_ids: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+
+
+class FestivalDate(ReviewFields, table=True):
+    """When a festival falls in a particular year (dates as observed in India unless the note says otherwise)."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    festival_id: str = Field(foreign_key="festival.id", index=True)
+    starts_on: Date = Field(index=True)
+    ends_on: Optional[Date] = None  # for festivals that run several days, e.g. Navaratri
+    label: Optional[str] = None  # shown instead of the festival name, e.g. "Bhogi" or "Durgashtami"
+    note: Optional[str] = None  # e.g. "US calendars show 30 May."
 
 
 class ScripturePassage(ReviewFields, table=True):

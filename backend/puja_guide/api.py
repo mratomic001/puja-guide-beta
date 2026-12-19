@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import re
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Optional
@@ -169,6 +169,16 @@ def puja_session(puja_id: str, session: SessionDep, settings: SettingsDep, profi
     if result is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No reviewed version of this puja for your tradition yet.")
     return result
+
+
+@app.get("/festivals/calendar", response_model=list[content.CalendarEntry])
+def festival_calendar(
+    session: SessionDep, settings: SettingsDep, profile: ProfileDep, _: TesterDep,
+    start: Optional[date] = None, end: Optional[date] = None,
+):
+    start = start or date.today().replace(day=1)
+    end = end or start + timedelta(days=400)
+    return content.festival_calendar(session, profile, settings, start, end)
 
 
 @app.get("/festivals", response_model=list[content.FestivalOut])

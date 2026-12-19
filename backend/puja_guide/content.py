@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Optional
 
 from pydantic import BaseModel
@@ -10,6 +11,7 @@ from sqlmodel import Session, select
 from .config import Settings
 from .models import (
     Festival,
+    FestivalDate,
     Mantra,
     Puja,
     Region,
@@ -162,4 +164,42 @@ def list_festivals(session: Session, profile: TraditionProfile, settings: Settin
                 id=fest.id, name=fest.name, lunar_month=fest.lunar_month, when=fest.tithi_rule,
                 description=fest.description, linked_puja_ids=fest.linked_puja_ids,
             ))
+    return out
+
+
+class CalendarEntry(BaseModel):
+    date: str  # YYYY-MM-DD
+    end_date: Optional[str]
+    festival_id: str
+    name: str
+    label: Optional[str]
+    note: Optional[str]
+    lunar_month: Optional[str]
+    when: Optional[str]
+    description: str
+    linked_puja_ids: list[str]
+
+
+def festival_calendar(
+    session: Session, profile: TraditionProfile, settings: Settings, start: date, end: date
+) -> list[CalendarEntry]:
+    """Festival days between start and end (inclusive) for this tradition, in date order."""
+    if not _region_live(session, profile.region):
+        return []
+    statuses = visible_statuses(settings)
+    festivals = {
+        f.id: f for f in session.exec(select(Festival)).all()
+        if f.status in statuses and festival_applies(profile, f.regions, f.sub_regions)
+    }
+    out = []
+    for d in session.exec(select(FestivalDate).order_by(FestivalDate.starts_on)).all():
+        fest = festivals.get(d.festival_id)
+        last = d.ends_on or d.starts_on
+        if fest is None or d.status not in statuses or last < start or d.starts_on > end:
+            continue
+        out.append(CalendarEntry(
+            date=d.starts_on.isoformat(), end_date=d.ends_on.isoformat() if d.ends_on else None,
+            festival_id=fest.id, name=fest.name, label=d.label, note=d.note, lunar_month=fest.lunar_month,
+            when=fest.tithi_rule, description=fest.description, linked_puja_ids=fest.linked_puja_ids,
+        ))
     return out

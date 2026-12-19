@@ -14,6 +14,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,8 @@ SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # (tab name, columns, column notes) — the order here is the order of the tabs.
 REVIEW_COLS = ["status", "source_id", "reviewed_by"]
+# Tabs added after the first template went out; older spreadsheets without them still import.
+OPTIONAL_TABS = {"FestivalDates"}
 TABS: list[tuple[str, list[str]]] = [
     ("Pujas", ["puja_id", "name", "deity", "occasion", "meaning", *REVIEW_COLS]),
     ("Versions", ["version_id", "puja_id", "title", "region", "sub_region", "sampradaya", *REVIEW_COLS]),
@@ -35,6 +38,7 @@ TABS: list[tuple[str, list[str]]] = [
     ("Mantras", ["mantra_id", "name", "original_script", "transliteration", "translation", "audio_url", *REVIEW_COLS]),
     ("Festivals", ["festival_id", "name", "lunar_month", "tithi_rule", "description", "regions", "sub_regions",
                    "linked_puja_ids", *REVIEW_COLS]),
+    ("FestivalDates", ["festival_id", "date", "end_date", "label", "note", *REVIEW_COLS]),
     ("Scripture", ["passage_id", "work", "reference", "original_text", "transliteration", "translation",
                    "translator", *REVIEW_COLS]),
     ("Sources", ["source_id", "title", "author", "licence", "url", "notes"]),
@@ -57,6 +61,9 @@ INSTRUCTIONS = [
     ("VersionSamagri: which items (and how much) each version needs.", False),
     ("Mantras: each mantra once; steps refer to it by mantra_id.", False),
     ("Festivals: regions and sub_regions are comma-separated (e.g. telugu / telangana). Blank sub_regions = all.", False),
+    ("FestivalDates: one row per festival day in a year: festival_id, date as YYYY-MM-DD (e.g. 2027-04-07), "
+     "end_date for festivals that run several days, label to show instead of the name (e.g. Bhogi), and a note "
+     "(e.g. 'US calendars show 30 May'). Dates are for India unless the note says otherwise.", False),
     ("Scripture, Sources, Regions: reference material, filled by the app team.", False),
     ("", False),
     ("Rules", True),
@@ -103,6 +110,9 @@ def _read_tabs(path: Path) -> dict[str, list[tuple[int, dict]]]:
     tabs: dict[str, list[tuple[int, dict]]] = {}
     for name, columns in TABS:
         if name not in wb.sheetnames:
+            if name in OPTIONAL_TABS:
+                tabs[name] = []
+                continue
             raise SheetErrors([f"The '{name}' tab is missing."])
         ws = wb[name]
         header = [_clean(c.value) for c in next(ws.iter_rows(min_row=1, max_row=1))]
@@ -163,11 +173,11 @@ def sheet_to_content(path: str | Path) -> dict:
     version_ids = ids("Versions", "version_id")
     item_ids = ids("Samagri", "item_id")
     mantra_ids = ids("Mantras", "mantra_id")
-    ids("Festivals", "festival_id")
+    festival_ids = ids("Festivals", "festival_id")
     ids("Scripture", "passage_id")
 
     content: dict[str, Any] = {"sources": [], "regions": [], "mantras": [], "samagri": [],
-                               "pujas": [], "festivals": [], "scripture": []}
+                               "pujas": [], "festivals": [], "festival_dates": [], "scripture": []}
 
     for row, r in tabs["Sources"]:
         required("Sources", row, r, "title", "licence")
@@ -264,6 +274,31 @@ def sheet_to_content(path: str | Path) -> dict:
                                      "regions": _list(r["regions"]), "sub_regions": _list(r["sub_regions"]),
                                      "linked_puja_ids": _list(r["linked_puja_ids"]), **review("Festivals", row, r)})
 
+    def iso_date(tab: str, row: int, key: str, value: Any) -> str | None:
+        if value in (None, ""):
+            return None
+        if isinstance(value, datetime):
+            return value.date().isoformat()
+        if isinstance(value, date):
+            return value.isoformat()
+        try:
+            return date.fromisoformat(str(value)).isoformat()
+        except ValueError:
+            err(tab, row, f"'{key}' must be a date like 2027-04-07 (got '{value}')")
+            return None
+
+    for row, r in tabs["FestivalDates"]:
+        required("FestivalDates", row, r, "festival_id", "date")
+        if r["festival_id"] and r["festival_id"] not in festival_ids:
+            err("FestivalDates", row, f"festival '{r['festival_id']}' isn't on the Festivals tab")
+        starts = iso_date("FestivalDates", row, "date", r["date"])
+        ends = iso_date("FestivalDates", row, "end_date", r["end_date"])
+        if starts and ends and ends < starts:
+            err("FestivalDates", row, "end_date is before date")
+        entry = {"festival_id": r["festival_id"], "date": starts, "end_date": ends, "label": r["label"],
+                 "note": r["note"], **review("FestivalDates", row, r)}
+        content["festival_dates"].append(entry)
+
     for row, r in tabs["Scripture"]:
         required("Scripture", row, r, "work", "reference", "translation")
         content["scripture"].append({"id": r["passage_id"], "work": r["work"], "reference": str(r["reference"]),
@@ -313,6 +348,8 @@ def content_to_sheet(content: dict, path: str | Path) -> None:
                                   "regions": ", ".join(f.get("regions", [])),
                                   "sub_regions": ", ".join(f.get("sub_regions", [])),
                                   "linked_puja_ids": ", ".join(f.get("linked_puja_ids", []))})
+    for d in content.get("festival_dates", []):
+        rows["FestivalDates"].append({**d, **rv(d)})
     for s in content.get("scripture", []):
         rows["Scripture"].append({"passage_id": s["id"], **s, **rv(s)})
 

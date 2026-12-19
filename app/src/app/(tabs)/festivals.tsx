@@ -1,12 +1,33 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
-import { Button, Card, ErrorView, LoadingView, text } from '@/components/ui';
+import { FestivalCalendar } from '@/components/FestivalCalendar';
+import { Button, Card, Chip, ChipRow, ErrorView, LoadingView, text } from '@/components/ui';
 import { useProfile, useSettings } from '@/lib/settings';
 import { colors, space } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
+type View_ = 'calendar' | 'list';
+
+function Toggle({ view, onChange }: { view: View_; onChange: (v: View_) => void }) {
+  return (
+    <View style={{ marginBottom: space.md }}>
+      <ChipRow>
+        <Chip label="Calendar" selected={view === 'calendar'} onPress={() => onChange('calendar')} />
+        <Chip label="All festivals" selected={view === 'list'} onPress={() => onChange('list')} />
+      </ChipRow>
+    </View>
+  );
+}
+
 export default function FestivalsScreen() {
+  const [view, setView] = useState<View_>('calendar');
+  if (view === 'calendar') return <FestivalCalendar header={<Toggle view={view} onChange={setView} />} />;
+  return <FestivalList header={<Toggle view={view} onChange={setView} />} />;
+}
+
+function FestivalList({ header }: { header: React.ReactElement }) {
   const { api } = useSettings();
   const profile = useProfile();
   const festivals = useAsync(() => api.festivals(profile), [api, profile]);
@@ -24,9 +45,8 @@ export default function FestivalsScreen() {
         <RefreshControl refreshing={festivals.loading} onRefresh={festivals.reload} tintColor={colors.primary} />
       }
     >
-      <Text style={[text.muted, { marginBottom: space.md }]}>
-        Festivals for your tradition. Exact dates by location are coming with the panchang.
-      </Text>
+      {header}
+      <Text style={[text.muted, { marginBottom: space.md }]}>Every festival for your tradition, with how its date is set.</Text>
       {festivals.data?.map((f) => (
         <Card key={f.id}>
           <Text style={text.label}>{f.name}</Text>

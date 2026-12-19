@@ -94,9 +94,19 @@ def ask(session: Session, request: AskRequest, settings: Settings, client: LLMCl
             declined_reason="tradition_not_live",
         )
 
-    # 3. Retrieve verified records for this tradition.
+    # 3. Retrieve verified records for this tradition. A small model first adds search
+    #    keywords (synonyms, Sanskrit terms, verse numbers) so questions in everyday words
+    #    still find the right passages. If that fails, search with the question alone.
+    extra = ""
+    search_terms = getattr(client, "search_terms", None)
+    if search_terms is not None:
+        try:
+            extra = search_terms(request.question) or ""
+        except Exception as exc:  # never let the helper step block an answer
+            logger.warning("Search-term step skipped: %s", exc)
     ranked, current = Retriever(session, settings).search(
-        request.question, request.profile, puja_id=request.puja_id, step_order=request.step_order
+        request.question, request.profile, puja_id=request.puja_id, step_order=request.step_order,
+        extra_terms=extra,
     )
     has_match = bool(ranked) and ranked[0].score >= settings.min_match_score
     if not has_match and current is None:
