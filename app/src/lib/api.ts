@@ -52,11 +52,18 @@ async function request<T>(baseUrl: string, path: string, init?: RequestInit): Pr
   return (await response.json()) as T;
 }
 
+export interface AskAttachment {
+  name: string;
+  media_type: string; // image/jpeg, image/png, application/pdf, text/plain...
+  data: string; // base64
+}
+
 export interface AskInput {
   question: string;
   profile: TraditionProfile;
   puja_id?: string;
   step_order?: number;
+  attachments?: AskAttachment[];
 }
 
 export interface ReportInput {

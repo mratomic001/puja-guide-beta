@@ -24,3 +24,15 @@ export const font = {
   title: 22,
   hero: 28,
 };
+
+/** Tiro Telugu: a traditional book face drawn for Telugu, with matching Latin letters. */
+export const fonts = { display: 'TiroTelugu_400Regular' };
+
+/** The welcome screen: an amavasya night lit by one clay diya. */
+export const night = {
+  sky: '#1B1430',
+  skyLow: '#2A1A2E',
+  ivory: '#FFF3DC',
+  gold: '#F5C15B',
+  ink: '#2A1B0A',
+};

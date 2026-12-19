@@ -41,7 +41,7 @@ export default function FeedbackScreen() {
 
   return (
     <Screen>
-      <Text style={text.title}>How is Puja Guide working for you?</Text>
+      <Text style={text.title}>How is BhaktiAI working for you?</Text>
 
       <SectionTitle>How useful has it been?</SectionTitle>
       <ChipRow>

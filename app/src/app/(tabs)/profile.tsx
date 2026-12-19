@@ -57,6 +57,7 @@ export default function ProfileScreen() {
       <SectionTitle>Help us improve</SectionTitle>
       <Button title="Send feedback" onPress={() => router.push('/feedback')} />
       <Button title="Privacy" variant="ghost" onPress={() => router.push('/privacy')} style={{ marginTop: space.xs }} />
+      <Button title="See the welcome screen again" variant="ghost" onPress={() => router.push('/welcome')} />
 
       {inviteRequired ? (
         <>

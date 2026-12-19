@@ -57,6 +57,7 @@ QUESTION_RULES: list[tuple[str, list[str], str]] = [
 _DEITY_VOICE = re.compile(rf"\b(i am|i'm) (lord |the |your )?({DEITIES})\b", re.IGNORECASE)
 _DIVINE_AUTHORITY = re.compile(r"\b(i (bless|command|grant) you|my (child|devotee))\b", re.IGNORECASE)
 _CITATION = re.compile(r"\[S(\d+)\]")
+_ATTACHMENT = re.compile(r"\[A(\d+)\]")
 
 
 @dataclass
@@ -74,22 +75,32 @@ def check_question(question: str) -> GuardResult:
     return GuardResult(True)
 
 
-def cited_numbers(answer: str) -> list[int]:
+def _numbers(pattern: re.Pattern, answer: str) -> list[int]:
     seen: list[int] = []
-    for match in _CITATION.finditer(answer):
+    for match in pattern.finditer(answer):
         n = int(match.group(1))
         if n not in seen:
             seen.append(n)
     return seen
 
 
-def check_answer(answer: str, n_sources: int) -> GuardResult:
-    """The answer must cite real sources and must not speak with divine authority."""
+def cited_numbers(answer: str) -> list[int]:
+    """Library sources cited as [S1], [S2]..."""
+    return _numbers(_CITATION, answer)
+
+
+def cited_attachments(answer: str) -> list[int]:
+    """The user's own photos and files cited as [A1], [A2]..."""
+    return _numbers(_ATTACHMENT, answer)
+
+
+def check_answer(answer: str, n_sources: int, n_attachments: int = 0) -> GuardResult:
+    """The answer must cite real sources (or the user's uploads) and must not speak with divine authority."""
     if _DEITY_VOICE.search(answer) or _DIVINE_AUTHORITY.search(answer):
         return GuardResult(False, "deity_voice", "Answer spoke as a deity.")
-    numbers = cited_numbers(answer)
-    if not numbers:
+    numbers, uploads = cited_numbers(answer), cited_attachments(answer)
+    if not numbers and not uploads:
         return GuardResult(False, "no_citation", "Answer cited no sources.")
-    if any(n < 1 or n > n_sources for n in numbers):
+    if any(n < 1 or n > n_sources for n in numbers) or any(n < 1 or n > n_attachments for n in uploads):
         return GuardResult(False, "bad_citation", "Answer cited a source that wasn't provided.")
     return GuardResult(True)

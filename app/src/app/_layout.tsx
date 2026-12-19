@@ -1,3 +1,4 @@
+import { TiroTelugu_400Regular, useFonts } from '@expo-google-fonts/tiro-telugu';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -5,6 +6,9 @@ import { SettingsProvider } from '@/lib/settings';
 import { colors } from '@/lib/theme';
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ TiroTelugu_400Regular });
+  if (!fontsLoaded && !fontError) return null; // keep the splash screen up for a moment
+
   return (
     <SettingsProvider>
       <StatusBar style="dark" />
@@ -18,6 +22,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="invite" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ title: 'Your tradition' }} />
         <Stack.Screen name="puja/[id]" options={{ title: '' }} />

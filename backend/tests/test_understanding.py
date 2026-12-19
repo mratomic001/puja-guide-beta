@@ -24,7 +24,7 @@ def test_prompt_allows_explaining_and_applying_but_keeps_rituals_strict():
     system, _ = build_prompt("q", [CHUNK], TraditionProfile())
     assert "how a teaching applies to someone's life" in system
     assert "Don't add steps, items or rules of your own" in system
-    assert "only when none of the sources relate" in system
+    assert "only when none of the sources or attachments relate" in system
     assert "Tell me about this" in system
 
 

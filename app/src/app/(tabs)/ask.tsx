@@ -1,5 +1,6 @@
-import { AskChat } from '@/components/AskChat';
+import { Redirect } from 'expo-router';
 
-export default function AskScreen() {
-  return <AskChat />;
+// Ask moved to the first tab (index). This keeps old links working; it's hidden from the tab bar.
+export default function OldAskRoute() {
+  return <Redirect href="/" />;
 }

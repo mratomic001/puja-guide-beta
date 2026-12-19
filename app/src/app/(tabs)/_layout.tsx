@@ -7,8 +7,10 @@ import { useSettings } from '@/lib/settings';
 import { colors } from '@/lib/theme';
 
 export default function TabLayout() {
-  const { ready, profile, configStatus, configError, inviteRequired, inviteCode, reloadConfig } = useSettings();
-  if (!ready || configStatus === 'loading') return <LoadingView label="Connecting…" />;
+  const { ready, profile, configStatus, configError, inviteRequired, inviteCode, reloadConfig, seenWelcome } = useSettings();
+  if (!ready) return <LoadingView label="Opening BhaktiAI…" />;
+  if (!seenWelcome) return <Redirect href="/welcome" />;
+  if (configStatus === 'loading') return <LoadingView label="Connecting… The server can take up to a minute to wake." />;
   if (configStatus === 'error') return <ErrorView message={configError ?? 'Unknown error'} onRetry={reloadConfig} />;
   if (inviteRequired && !inviteCode) return <Redirect href="/invite" />;
   if (!profile) return <Redirect href="/onboarding" />;
@@ -28,15 +30,16 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Pujas',
-          tabBarIcon: ({ color, size }) => <Ionicons name="flame-outline" size={size} color={color as string} />,
+          title: 'Ask',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses-outline" size={size} color={color as string} />,
         }}
       />
       <Tabs.Screen
-        name="ask"
+        name="pujas"
         options={{
-          title: 'Ask',
-          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses-outline" size={size} color={color as string} />,
+          title: 'Pujas',
+          tabBarIcon: ({ color, size }) => <Ionicons name="flame-outline" size={size} color={color as string} />,
         }}
       />
       <Tabs.Screen
@@ -53,6 +56,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" size={size} color={color as string} />,
         }}
       />
+      <Tabs.Screen name="ask" options={{ href: null }} />
       <Tabs.Screen
         name="profile"
         options={{

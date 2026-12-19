@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button, Notice, Screen, text } from '@/components/ui';
 import { useSettings } from '@/lib/settings';
-import { colors, font, radius, space } from '@/lib/theme';
+import { colors, font, fonts, radius, space } from '@/lib/theme';
 
 export default function InviteScreen() {
   const { api, saveInviteCode } = useSettings();
@@ -30,9 +30,9 @@ export default function InviteScreen() {
 
   return (
     <Screen contentStyle={{ paddingTop: space.xxl }}>
-      <Text style={styles.hero}>Puja Guide</Text>
+      <Text style={styles.hero}>BhaktiAI</Text>
       <Text style={[text.body, { marginTop: space.sm }]}>
-        Step-by-step guidance for pujas at home, with answers drawn from reviewed sources.
+        A gentle guide for pujas at home, festivals and the scriptures, with answers drawn from reviewed sources.
       </Text>
 
       <View style={styles.card}>
@@ -62,7 +62,7 @@ export default function InviteScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { fontSize: 34, fontWeight: '700', color: colors.primary },
+  hero: { fontFamily: fonts.display, fontSize: 36, lineHeight: 46, color: colors.primary },
   card: {
     marginTop: space.xl,
     padding: space.lg,

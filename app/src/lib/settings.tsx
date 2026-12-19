@@ -10,6 +10,7 @@ import type { TraditionProfile } from './types';
 const PROFILE_KEY = 'pujaGuide.profile';
 const API_URL_KEY = 'pujaGuide.apiUrl';
 const INVITE_KEY = 'pujaGuide.inviteCode';
+const WELCOME_KEY = 'pujaGuide.seenWelcome';
 const API_PORT = 8000;
 
 /**
@@ -36,6 +37,8 @@ interface SettingsValue {
   configStatus: ConfigStatus;
   configError: string | null;
   inviteRequired: boolean;
+  seenWelcome: boolean;
+  markWelcomeSeen: () => Promise<void>;
   reloadConfig: () => void;
   saveProfile: (profile: TraditionProfile) => Promise<void>;
   saveApiUrl: (url: string) => Promise<void>;
@@ -54,15 +57,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [configError, setConfigError] = useState<string | null>(null);
   const [inviteRequired, setInviteRequired] = useState(false);
   const [configTick, setConfigTick] = useState(0);
+  const [seenWelcome, setSeenWelcome] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [storedProfile, storedUrl, storedCode] = await Promise.all([
+        const [storedProfile, storedUrl, storedCode, storedWelcome] = await Promise.all([
           AsyncStorage.getItem(PROFILE_KEY),
           AsyncStorage.getItem(API_URL_KEY),
           AsyncStorage.getItem(INVITE_KEY),
+          AsyncStorage.getItem(WELCOME_KEY),
         ]);
+        if (storedWelcome === 'yes') setSeenWelcome(true);
         if (storedProfile) setProfile(JSON.parse(storedProfile));
         if (storedUrl) setApiUrl(storedUrl);
         if (storedCode) setInviteCode(storedCode);
@@ -134,6 +140,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     else await AsyncStorage.removeItem(INVITE_KEY);
   }, []);
 
+  const markWelcomeSeen = useCallback(async () => {
+    setSeenWelcome(true);
+    await AsyncStorage.setItem(WELCOME_KEY, 'yes');
+  }, []);
+
   const clearProfile = useCallback(async () => {
     setProfile(null);
     await AsyncStorage.removeItem(PROFILE_KEY);
@@ -141,11 +152,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
-      ready, profile, apiUrl, inviteCode, api, configStatus, configError, inviteRequired,
-      reloadConfig, saveProfile, saveApiUrl, saveInviteCode, clearProfile,
+      ready, profile, apiUrl, inviteCode, api, configStatus, configError, inviteRequired, seenWelcome,
+      markWelcomeSeen, reloadConfig, saveProfile, saveApiUrl, saveInviteCode, clearProfile,
     }),
-    [ready, profile, apiUrl, inviteCode, api, configStatus, configError, inviteRequired,
-      reloadConfig, saveProfile, saveApiUrl, saveInviteCode, clearProfile],
+    [ready, profile, apiUrl, inviteCode, api, configStatus, configError, inviteRequired, seenWelcome,
+      markWelcomeSeen, reloadConfig, saveProfile, saveApiUrl, saveInviteCode, clearProfile],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Puja Guide",
+    "name": "BhaktiAI",
     "slug": "puja-guide",
     "scheme": "pujaguide",
     "version": "0.1.0",
@@ -20,10 +20,19 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "BhaktiAI"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BhaktiAI uses a photo only when you choose one to ask about.",
+          "cameraPermission": "BhaktiAI uses the camera only when you take a photo to ask about."
+        }
+      ]
     ]
   }
 }
