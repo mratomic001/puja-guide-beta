@@ -1,6 +1,9 @@
 import type {
   AskResponse,
   Festival,
+  LibraryCollection,
+  Passage,
+  PassageSummary,
   PujaSession,
   PujaSummary,
   Region,
@@ -82,6 +85,10 @@ export function createApi(baseUrl: string, inviteCode?: string | null) {
     session: (pujaId: string, profile: TraditionProfile) =>
       get<PujaSession>(`/pujas/${encodeURIComponent(pujaId)}/session?${profileQuery(profile)}`),
     festivals: (profile: TraditionProfile) => get<Festival[]>(`/festivals?${profileQuery(profile)}`),
+    library: () => get<LibraryCollection[]>('/library'),
+    passages: (work: string, q?: string) =>
+      get<PassageSummary[]>(`/library/passages?work=${encodeURIComponent(work)}${q ? `&q=${encodeURIComponent(q)}` : ''}`),
+    passage: (id: string) => get<Passage>(`/library/passages/${encodeURIComponent(id)}`),
     ask: (input: AskInput) => post<AskResponse>('/ask', input),
     report: (input: ReportInput) => post<{ review_item_id: number }>('/report', input),
     joinWaitlist: (email: string, region: string) => post<{ ok: boolean }>('/waitlist', { email, region }),

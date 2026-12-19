@@ -36,6 +36,7 @@ STOPWORDS = {
     "how", "i", "if", "in", "is", "it", "me", "my", "of", "on", "or", "should", "so",
     "that", "the", "this", "to", "we", "what", "when", "where", "which", "who", "why",
     "with", "you", "your", "our", "us", "have", "has", "into", "about", "then",
+    "say", "says", "said", "tell", "explain", "mean", "means", "please",
 }
 
 
@@ -255,6 +256,28 @@ def build_chunks(session: Session, profile: TraditionProfile, settings: Settings
     return chunks
 
 
+# Question types that keyword search alone ranks poorly once a puja has many steps
+# (every step repeats the puja's name). Matching chunks get a score boost.
+NEED_WORDS = {"need", "needed", "items", "item", "samagri", "buy", "bring", "list", "checklist",
+              "things", "ingredients", "require", "required", "shopping", "materials"}
+WHEN_WORDS = {"when", "date", "dates", "day", "month", "tithi", "celebrated", "falls"}
+BOOST = 1.6
+
+
+def _boost(question: str, ranked: list[ScoredChunk]) -> list[ScoredChunk]:
+    words = set(re.findall(r"[a-z]+", question.lower()))
+    wants_list = bool(words & NEED_WORDS)
+    wants_date = bool(words & WHEN_WORDS)
+    if not (wants_list or wants_date):
+        return ranked
+    for r in ranked:
+        if wants_list and r.chunk.id.startswith("samagri-list:"):
+            r.score *= BOOST
+        if wants_date and r.chunk.record_kind == "festival":
+            r.score *= BOOST
+    return sorted(ranked, key=lambda r: r.score, reverse=True)
+
+
 class Retriever:
     def __init__(self, session: Session, settings: Settings):
         self.session, self.settings = session, settings
@@ -277,7 +300,7 @@ class Retriever:
                 None,
             )
         query = question if current is None else f"{question} {current.title}"
-        ranked = BM25(chunks).score(query)
+        ranked = _boost(question, BM25(chunks).score(query))
         if current is not None:
             ranked = [r for r in ranked if r.chunk.id != current.id]
         return ranked[: top_k or self.settings.retrieval_top_k], current

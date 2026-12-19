@@ -21,7 +21,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from . import beta, content
+from . import beta, content, library
 from .answer import AskRequest, AskResponse, ask
 from .config import Settings, get_settings
 from .db import get_engine, get_session, init_db
@@ -41,6 +41,7 @@ from .models import (
     ScripturePassage,
     WaitlistSignup,
 )
+from .my_sources import merge_folder
 from .seed import load_file, replace_content
 from .traditions import Script, TraditionProfile
 
@@ -54,8 +55,15 @@ def _load_content_on_start(settings: Settings) -> None:
     path = Path(settings.content_file)
     if not path.is_absolute() and not path.exists():
         path = BACKEND_DIR / path
-    replace_content(load_file(path), get_engine())
-    logger.warning("Loaded content from %s", path)
+    data = load_file(path)
+    folder = Path(settings.my_sources_dir)
+    if not folder.is_absolute():
+        folder = BACKEND_DIR / folder
+    data, problems = merge_folder(data, folder)
+    for problem in problems:
+        logger.warning("my_sources: %s", problem)
+    replace_content(data, get_engine())
+    logger.warning("Loaded content from %s (plus %s)", path, folder)
 
 
 @asynccontextmanager
@@ -166,6 +174,24 @@ def puja_session(puja_id: str, session: SessionDep, settings: SettingsDep, profi
 @app.get("/festivals", response_model=list[content.FestivalOut])
 def festivals(session: SessionDep, settings: SettingsDep, profile: ProfileDep, _: TesterDep):
     return content.list_festivals(session, profile, settings)
+
+
+@app.get("/library", response_model=list[library.CollectionOut])
+def library_collections(session: SessionDep, settings: SettingsDep, _: TesterDep):
+    return library.list_collections(session, settings)
+
+
+@app.get("/library/passages", response_model=list[library.PassageSummary])
+def library_passages(session: SessionDep, settings: SettingsDep, _: TesterDep, work: str, q: Optional[str] = None):
+    return library.list_passages(session, settings, work, q)
+
+
+@app.get("/library/passages/{passage_id}", response_model=library.PassageOut)
+def library_passage(passage_id: str, session: SessionDep, settings: SettingsDep, _: TesterDep):
+    passage = library.get_passage(session, settings, passage_id)
+    if passage is None:
+        raise HTTPException(404, "Passage not found")
+    return passage
 
 
 @app.post("/ask", response_model=AskResponse)

@@ -25,6 +25,8 @@ export default function RootLayout() {
         <Stack.Screen name="stuck" options={{ presentation: 'modal', title: 'Help with this step' }} />
         <Stack.Screen name="feedback" options={{ presentation: 'modal', title: 'Feedback' }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+        <Stack.Screen name="library/[work]" options={{ title: '' }} />
+        <Stack.Screen name="passage/[id]" options={{ title: '' }} />
       </Stack>
     </SettingsProvider>
   );

@@ -1,3 +1,4 @@
 # Used by the hosted server (Render). Locally, requirements.txt is enough.
 -r requirements.txt
 psycopg[binary]>=3.2
+indic-transliteration>=2.3  # Telugu script for files in my_sources

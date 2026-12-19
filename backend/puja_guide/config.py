@@ -59,6 +59,8 @@ class Settings:
     # (e.g. "data/content.json"). Replaces content only; feedback, stats and the
     # review queue are kept. Leave unset locally and use `python -m puja_guide.seed`.
     content_file: str | None = field(default_factory=lambda: os.getenv("CONTENT_FILE") or None)
+    # Texts you drop in this folder are added on top of CONTENT_FILE at start-up.
+    my_sources_dir: str = field(default_factory=lambda: os.getenv("MY_SOURCES_DIR", "my_sources"))
 
 
 def get_settings() -> Settings:

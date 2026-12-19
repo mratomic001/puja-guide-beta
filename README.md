@@ -61,6 +61,10 @@ Content lives in a spreadsheet: `backend/templates/puja_content_template.xlsx`. 
 6. Try it locally: `python -m puja_guide.seed data\content.json --replace`, then restart the server.
 7. Publish it: commit and push `data/content.json` (see step 3). Render redeploys and loads it automatically.
 
+**The draft library.** `backend/templates/puja_content_draft.xlsx` (same data as `data/content.json`) has 20 pujas, 26 festivals, 42 prayers and 875 Learn entries: the whole Bhagavad Gita (Telugu script and meanings for every verse), the Mahabharata and Ramayana book by book, the Vedas and Upanishads, the Puranas, Hindu basics, life events and Telugu heritage. Everything is marked `draft` for your priest to check. Start the priest's review from that file instead of the empty template. The app's **Learn** tab shows these entries; Ask uses them too.
+
+**Texts from other sites and books.** Paste them into `.txt` files in `backend\my_sources\` and push. They're added to the library when the server starts. `backend\my_sources\README.txt` explains the optional header (title, source, which puja step to show it on).
+
 ---
 
 ## 3. Put the beta online

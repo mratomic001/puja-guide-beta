@@ -89,3 +89,30 @@ export interface AskResponse {
   review_item_id: number | null;
   declined_reason: string | null;
 }
+
+export interface LibraryCollection {
+  work: string;
+  description: string;
+  count: number;
+}
+
+export interface PassageSummary {
+  id: string;
+  reference: string;
+  preview: string;
+}
+
+export interface Passage {
+  id: string;
+  work: string;
+  reference: string;
+  original_text: string;
+  transliteration: string;
+  meaning: string;
+  translator: string | null;
+  source_title: string | null;
+  source_licence: string | null;
+  is_draft: boolean;
+  previous_id: string | null;
+  next_id: string | null;
+}
